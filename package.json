@@ -1,0 +1,27 @@
+{
+  "name": "prompted-wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude Code & Codex, as a Wrapped-style story. Runs 100% locally, zero dependencies.",
+  "keywords": ["claude-code", "codex", "wrapped", "year-in-review", "stats", "ai", "cli", "anthropic", "openai"],
+  "type": "module",
+  "bin": {
+    "prompted": "bin/prompted.mjs",
+    "prompted-wrapped": "bin/prompted.mjs"
+  },
+  "exports": {
+    "./collect": "./lib/collect.mjs",
+    "./compute": "./lib/compute.mjs",
+    "./render": "./lib/render.mjs"
+  },
+  "files": ["bin", "lib", "index.html", "README.md", "README.tr.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/prompted.mjs --no-open"
+  },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/siiplasplas/prompted-wrapped.git" },
+  "homepage": "https://github.com/siiplasplas/prompted-wrapped#readme",
+  "bugs": { "url": "https://github.com/siiplasplas/prompted-wrapped/issues" },
+  "author": "siiplasplas",
+  "license": "MIT"
+}
