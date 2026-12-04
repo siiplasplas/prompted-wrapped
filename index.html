@@ -31,6 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .snd:focus-visible,.stage:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 .s{position:absolute;inset:0;z-index:3;padding:15cqw 8cqw 9cqw;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s}
 .s.on{visibility:visible;opacity:1}
+.s:not(.s-sum)>*{flex-shrink:0}
 .d{font-family:Anybody,"Arial Narrow",sans-serif;font-weight:900;font-variation-settings:"wdth" 70;letter-spacing:-.01em;line-height:.84}
 .pulse{font-variation-settings:"wdth" var(--pw)}
 .big{font-size:21cqw}.huge{font-size:31cqw}
@@ -163,6 +164,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .s-sum .act{margin-top:0;flex-wrap:nowrap}
 .s-sum .act button{white-space:nowrap;font-size:3.7cqw;padding:3cqw 2cqw}
 .s-sum #dl{flex-basis:auto;flex:1.3}
+/* monthly prompts */
+.pm{display:flex;gap:1.3cqw;align-items:flex-end;height:34cqw;margin-top:7cqw}
+.pm div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1.2cqw}
+.pm i{width:100%;background:rgb(255 255 255/.85);border-radius:1.2cqw 1.2cqw .3cqw .3cqw;transform-origin:bottom;min-height:.6cqw}
+.pm .top i{background:var(--a3)}
+.on .pm i{animation:grow .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+.pm span{font-size:3.2cqw;opacity:.7;font-weight:700}.pm .top span{opacity:1;color:var(--a3)}
+.pmL{margin-top:3cqw}.pmL b{color:var(--a3)}
+/* first-day calendar */
+.cal{margin-top:auto;align-self:flex-start;background:rgb(10 10 12/.55);border:1px solid rgb(255 255 255/.18);border-radius:4cqw;padding:3cqw 3.6cqw;backdrop-filter:blur(6px)}
+.cal h3{margin:0 0 1.4cqw;font:800 4.4cqw/1 Anybody,sans-serif;font-variation-settings:"wdth" 92;text-transform:capitalize}
+.cal div{display:grid;grid-template-columns:repeat(7,6.4cqw);gap:.4cqw .8cqw;text-align:center;font-size:3.2cqw;line-height:4.9cqw}
+.cal u{text-decoration:none;opacity:.45;font-weight:700;font-size:2.8cqw}
+.cal i{font-style:normal;opacity:.75}.cal .x{opacity:1;background:var(--a1);color:#0a0a0c;border-radius:50%;font-weight:800}
+.on .cal .x{animation:pop .6s cubic-bezier(.3,1.4,.5,1) 1.1s both}
+/* archetype */
+.aName{font-size:19cqw;margin-top:auto}
+.s-arch .arch{width:78cqw;align-self:flex-end;margin:-4cqw -4cqw 0 0}
+.stage[data-last] .snd{top:1.2cqw;right:.5cqw}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.clock line{stroke-dashoffset:0}}
 </style>
 </head>
@@ -192,6 +212,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <p class="h r" style="--d:.25s"><span data-t="at">saat</span> <span id="fTime"></span></p>
     <div class="bub mono r" style="--d:.5s" id="fBub"><div class="tx" id="fPrompt"></div></div>
     <p class="p r" style="--d:1.4s" id="fCap">İlk prompt'un buydu. Mütevazı bir başlangıç.</p>
+    <div class="cal r" style="--d:.7s" id="cal" aria-hidden="true"></div>
   </section>
 
   <section class="s" data-pal="#2f5bff,#00d4ff,#b6ff3b" data-wait>
@@ -205,6 +226,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <div class="d huge pulse st-in" data-n="prompts" style="--d:.1s">0</div>
       <p class="h r" style="--d:.2s" data-t="promptsW">prompt</p>
       <p class="p r" style="--d:.4s" id="perDay"></p>
+      <div class="pm" id="pm" aria-hidden="true"></div>
+      <p class="sm r pmL" style="--d:1.2s" id="pmL"></p>
     </div>
   </section>
 
@@ -260,10 +283,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     </div>
   </section>
 
-  <section class="s" data-pal="#6a1bff,#ff7ab6,#ffd23f">
+  <section class="s s-arch" id="archS" data-pal="#6a1bff,#ff7ab6,#ffd23f">
     <p class="lab r" data-t="archL">Senin coder tipin</p>
     <svg class="arch pp" viewBox="0 0 300 180" aria-hidden="true" id="arch"></svg>
-    <div class="d pulse st-in" style="--d:.2s;font-size:15cqw" id="aName"></div>
+    <div class="d pulse st-in aName" style="--d:.2s" id="aName"></div>
     <p class="p r" style="--d:.4s" id="aDesc"></p>
     <div class="chips r" style="--d:.6s" id="chips"></div>
   </section>
@@ -326,7 +349,7 @@ const T={
   chip:{night:'Gece kuşu',dawn:'Sabahçı',weekend:'Hafta sonu da çalışır',refactor:'Refactor bağımlısı',streak:'Seri ustası',long:'Uzun prompt',short:'Kısa ve net',dual:'İki araçlı',polite:'Kibar',fan:m=>`${m} sadığı`},
   sumT:y=>`Senin ${y}'n`,sum:{repos:'Top repolar',models:'Model karışımı',prompts:'Prompt',tokens:'Token',peak:'Zirve saat',streak:'En uzun seri',repo:'1 numaralı repo',code:'Birlikte kod',active:'Aktif gün',arch:'Coder tipin'},
   cta:'Kendi hikayeni oluştur:',local:'Her şey bilgisayarında hesaplandı, hiçbir şey gönderilmedi.',foot:'Bu hikaye senin bilgisayarındaki kayıtlardan hesaplandı. Hiçbir şey internete gönderilmedi.',footDemo:'Prototip: tüm rakamlar örnek veri.',
-  months:['O','Ş','M','N','M','H','T','A','E','E','K','A']},
+  months:['O','Ş','M','N','M','H','T','A','E','E','K','A'],busy:(m,n)=>`En yoğun ayın <b>${m}</b>: ${n} prompt.`},
  en:{ring:'YOU AND THE MACHINE · ',intro:'A whole year of talking to the machine. Now the machine talks back.',start:'Start with music',hint:'Tap or press → to continue. Hold to pause.',demo:' Sample data.',
   at:'at',q:'How many prompts did you send Claude and Codex this year?',guess:'Take a guess.',promptsW:'prompts',tokensL:'Total tokens',streakL:'Your longest streak',daysW:'days',
   reposT:'Where you spent the most time',loyT:'Loyalty test',quirkT:'Your prompts give you away.',codeL:'Code you wrote together',linesW:'lines',commitsW:'commits',
@@ -354,7 +377,7 @@ const T={
   chip:{night:'Night owl',dawn:'Early bird',weekend:'Works weekends',refactor:'Refactor addict',streak:'Streak master',long:'Long prompts',short:'Short and sharp',dual:'Dual-wielder',polite:'Polite',fan:m=>`${m} loyalist`},
   sumT:y=>`Your ${y}`,sum:{repos:'Top repos',models:'Model mix',prompts:'Prompts',tokens:'Tokens',peak:'Peak hour',streak:'Longest streak',repo:'Top repo',code:'Code together',active:'Active days',arch:'Coder type'},
   cta:'Make your own:',local:'Computed on your machine. Nothing was sent anywhere.',foot:'Computed from the logs on your computer. Nothing was sent to the internet.',footDemo:'Prototype: all numbers are sample data.',
-  months:['J','F','M','A','M','J','J','A','S','O','N','D']}
+  months:['J','F','M','A','M','J','J','A','S','O','N','D'],busy:(m,n)=>`Busiest month: <b>${m}</b>, with ${n} prompts.`}
 }[LANG];
 const tr=n=>Math.round(n).toLocaleString(L);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -368,7 +391,7 @@ let best=[0,0,0],run=0;
 days.forEach((v,i)=>{run=v?run+1:0;if(run>best[0])best=[run,i-run+1,i]});
 D.streak=best[0];
 if(D.months&&D.lines==null)D.lines=D.months.reduce((a,b)=>a+b,0);
-let prW=T.prW;if(D.prs==null&&D.gitRepos!=null){D.prs=D.gitRepos;prW=T.repoW}
+let prW=T.prW;if(D.prs==null&&D.gitRepos!=null){D.prs=D.gitRepos;prW=D.gitRepos===1&&LANG==='en'?'repo':T.repoW}
 const activeN=days.filter(Boolean).length,active=activeN||1;
 const nz=days.filter(Boolean).sort((a,b)=>a-b),q1=nz[Math.floor(nz.length/3)]||1,q2=nz[Math.floor(nz.length*2/3)]||1;
 const lvl=v=>!v?0:v<=q1?1:v<=q2?2:3;
@@ -390,8 +413,14 @@ if(!D.demo)$('demoNote').textContent=' '+T.local;
  $('fLab').textContent=T.when(h);
  if(D.first.prompt)$('fPrompt').textContent=D.first.prompt;else $('fBub').remove();
  const fy=D.everFirst?+D.everFirst.slice(0,4):D.year;
- $('fCap').textContent=fy<D.year?T.capOld(fy):D.first.prompt?T.capNew:T.capNoText}
+ $('fCap').textContent=fy<D.year?T.capOld(fy):D.first.prompt?T.capNew:T.capNoText;
+ const m0=new Date(y,m-1,1),off=(m0.getDay()+6)%7,nd=new Date(y,m,0).getDate(),wk=[...Array(7)].map((_,k)=>new Date(2024,0,1+k).toLocaleDateString(L,{weekday:'narrow'}));
+ $('cal').innerHTML=`<h3>${esc(m0.toLocaleDateString(L,{month:'long',year:'numeric'}))}</h3><div>${wk.map(w=>`<u>${w}</u>`).join('')}${'<i></i>'.repeat(off)}${[...Array(nd)].map((_,k)=>`<i${k+1===d?' class="x"':''}>${k+1}</i>`).join('')}</div>`}
 $('perDay').textContent=T.perDay(activeN,tr(D.prompts/active));
+{const pm=Array(12).fill(0);days.forEach((v,i)=>pm[new Date(D.year,0,1+i).getMonth()]+=v);
+ const tot=pm.reduce((a,b)=>a+b,0)||1,sc=D.prompts/tot,pmx=Math.max(...pm)||1,top=pm.indexOf(pmx);
+ $('pm').innerHTML=pm.map((v,i)=>`<div${i===top?' class="top"':''}><i style="height:${Math.max(v/pmx*100,1.5).toFixed(1)}%;--d:${(.5+i*.05).toFixed(2)}s"></i><span>${T.months[i]}</span></div>`).join('');
+ $('pmL').innerHTML=T.busy(esc(new Date(D.year,top,1).toLocaleDateString(L,{month:'long'})),tr(pmx*sc))}
 const nice=v=>{const m=10**Math.max(0,String(Math.round(v)).length-2);return Math.max(1,Math.round(v/m)*m)};
 const opts=[...new Set([nice(D.prompts*.38),D.prompts,nice(D.prompts*2.3)])].sort(()=>rnd()-.5);
 $('opts').innerHTML=opts.map((v,i)=>`<button type="button" class="r" style="--d:${.25+i*.1}s" data-v="${v}">${tr(v)}</button>`).join('');
@@ -407,7 +436,7 @@ const PK=T.peak.find(x=>pk<x[0]);
 $('peakLab').textContent=PK[1];$('peakTx').textContent=PK[2];$('peak').textContent=hh(pk);
 $('clock').innerHTML=hrs.map((v,i)=>{const a=(i/24)*2*Math.PI-Math.PI/2,r0=34,r1=34+52*v/mx,c=Math.cos(a),s=Math.sin(a);
   return `<line pathLength="1" x1="${100+r0*c}" y1="${100+r0*s}" x2="${100+r1*c}" y2="${100+r1*s}" stroke="${i===pk?'#ff7ab6':'#fff'}" stroke-opacity="${i===pk?1:.35+.5*v/mx}" stroke-width="${i===pk?9:6}" style="--d:${(.2+i*.03).toFixed(2)}s"/>`}).join('')
-  +['00','06','12','18'].map((t,k)=>{const a=k*Math.PI/2-Math.PI/2;return `<text x="${100+95*Math.cos(a)}" y="${100+95*Math.sin(a)}">${t}</text>`}).join('')
+  +['00','06','12','18'].map((t,k)=>{const a=k*Math.PI/2-Math.PI/2;return `<text x="${100+90*Math.cos(a)}" y="${100+90*Math.sin(a)}">${t}</text>`}).join('')
   +`<mask id="mn"><rect width="200" height="200" fill="#fff"/><circle cx="109" cy="93" r="18" fill="#000"/></mask><circle cx="100" cy="100" r="22" fill="#ffd23f" mask="url(#mn)"/>`;
 $('streakTx').textContent=best[0]>1?T.streak(dm(best[1]),dm(best[2])):T.noStreak;
 $('heat').innerHTML=days.map((v,i)=>{const st=best[0]>1&&i>=best[1]&&i<=best[2];return `<i class="${st?'st':v?'l'+lvl(v):''}"${st?` style="--d:${(.5+(i-best[1])*.04).toFixed(2)}s"`:''}></i>`}).join('');
@@ -422,20 +451,29 @@ $('cards').innerHTML=(D.quirks||[]).map(([v,k],i)=>{const q=T.quirk[k]||['',''];
 $('prLab').textContent=prW;
 if(need.lines){const mm=Math.max(...D.months)||1;
   $('months').innerHTML=D.months.map((v,i)=>`<div><i style="height:${Math.max(v/mm*100,1).toFixed(1)}%;--d:${(.3+i*.06).toFixed(2)}s"></i><span>${T.months[i]}</span></div>`).join('')}
-$('arch').innerHTML=`<mask id="ma"><rect width="300" height="180" fill="#fff"/><circle cx="250" cy="38" r="30" fill="#000"/></mask>
- <circle cx="234" cy="50" r="34" fill="#ffd23f" mask="url(#ma)"/>
- <path d="M60 166 L86 98 L194 98 L220 166Z" fill="#ff7ab6" opacity=".22"/>
- <rect x="86" y="62" width="108" height="74" rx="6" fill="#1b1030"/><rect x="92" y="68" width="96" height="62" rx="3" fill="#ff7ab6"/>
+const AK=(D.arch&&D.arch.key)||'night',AI=c=>{const ray=(n,r0,r1,cx=234,cy=50)=>[...Array(n)].map((_,k)=>{const a=k/n*Math.PI*2;return `<line x1="${cx+r0*Math.cos(a)}" y1="${cy+r0*Math.sin(a)}" x2="${cx+r1*Math.cos(a)}" y2="${cy+r1*Math.sin(a)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+ return {night:`<mask id="ma"><rect width="300" height="180" fill="#fff"/><circle cx="250" cy="38" r="30" fill="#000"/></mask><circle cx="234" cy="50" r="34" fill="${c}" mask="url(#ma)"/>`,
+  dawn:`<clipPath id="ca"><rect x="160" y="0" width="140" height="70"/></clipPath><g clip-path="url(#ca)"><circle cx="234" cy="70" r="26" fill="${c}"/>${ray(16,34,48,234,70)}</g><line x1="186" y1="70" x2="282" y2="70" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+  weekend:`<circle cx="234" cy="48" r="20" fill="${c}"/>${ray(12,28,40,234,48)}`,
+  novelist:`<g transform="rotate(8 234 50)"><rect x="208" y="16" width="52" height="66" rx="4" fill="#fff" opacity=".35"/></g><rect x="206" y="14" width="52" height="66" rx="4" fill="${c}"/>${[0,1,2,3,4,5].map(k=>`<rect x="214" y="${24+k*9}" width="${[36,30,36,24,34,18][k]}" height="3.5" rx="1.7" fill="#0a0a0c" opacity=".55"/>`).join('')}`,
+  ninja:`<path d="M244 8 L210 56 L232 56 L222 94 L260 42 L238 42 Z" fill="${c}"/>`,
+  diplomat:`<circle cx="220" cy="50" r="26" fill="#d97757"/><circle cx="250" cy="50" r="26" fill="#fff" opacity=".9" style="mix-blend-mode:screen"/><circle cx="250" cy="50" r="26" fill="none" stroke="${c}" stroke-width="3"/>`,
+  marathon:`<circle cx="234" cy="54" r="30" fill="none" stroke="${c}" stroke-width="6"/><rect x="228" y="12" width="12" height="9" rx="2" fill="${c}"/><line x1="234" y1="54" x2="234" y2="34" stroke="${c}" stroke-width="5" stroke-linecap="round"/><line x1="234" y1="54" x2="248" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  loyal:`<path d="M234 88 C190 60 196 22 220 22 C228 22 232 28 234 33 C236 28 240 22 248 22 C272 22 278 60 234 88Z" fill="${c}"/>`}[AK]};
+$('arch').innerHTML=AI('ARCHC')+`
+ <path d="M60 166 L86 98 L194 98 L220 166Z" fill="ARCH2" opacity=".22"/>
+ <rect x="86" y="62" width="108" height="74" rx="6" fill="#1b1030"/><rect x="92" y="68" width="96" height="62" rx="3" fill="ARCH2"/>
  ${[0,1,2,3,4].map(k=>`<rect x="${100+(k%2)*10}" y="${77+k*10}" width="${[50,36,58,28,44][k]}" height="4" rx="2" fill="#1b1030" opacity=".8"/>`).join('')}
  <path d="M70 152 L80 136 L200 136 L210 152Z" fill="#3a2370"/><rect x="40" y="152" width="220" height="4" rx="2" fill="#fff" opacity=".7"/>
- <rect x="226" y="124" width="22" height="28" rx="3" fill="#ffd23f"/><path d="M248 130 q10 0 10 8 q0 8 -10 8" fill="none" stroke="#ffd23f" stroke-width="4"/>
+ <rect x="226" y="124" width="22" height="28" rx="3" fill="ARCHC"/><path d="M248 130 q10 0 10 8 q0 8 -10 8" fill="none" stroke="ARCHC" stroke-width="4"/>
  <path d="M232 116 q-4 -6 0 -12 q4 -6 0 -12 M242 116 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`;
 $('aName').textContent=archName;$('aDesc').textContent=AR[1](D.arch.s||{});
 $('chips').innerHTML=(D.arch.chips||[]).map(c=>{const t=c.startsWith('fan:')?T.chip.fan(c.slice(4)):T.chip[c];return t?`<span>${esc(t)}</span>`:''}).join('');
 const sum=[[T.sum.prompts,tr(D.prompts)],need.tokens&&[T.sum.tokens,fmtTok(D.tokens)],[T.sum.peak,hh(pk)],[T.sum.streak,`${D.streak} ${T.daysW}`],need.repos&&[T.sum.repo,D.repos[0][0]],need.lines&&[T.sum.code,'+'+tr(D.lines)],[T.sum.active,tr(activeN)],[T.sum.arch,archName,1]].filter(Boolean);
 /* poster */
 const PC={night:['#5b3bff','#ff2fa0','#ffd23f'],dawn:['#ff7a00','#ffd23f','#ffb000'],weekend:['#00b377','#b6ff3b','#b6ff3b'],novelist:['#ff2e63','#8a5cff','#ffd23f'],ninja:['#ff4d2e','#ffb000','#ff4d2e'],diplomat:['#2f5bff','#00d4ff','#00d4ff'],marathon:['#ff3d2e','#ff7a00','#ffd23f'],loyal:['#ff5fa2','#ff9a5c','#ff9a5c']}[D.arch&&D.arch.key]||['#5b3bff','#ff2fa0','#ffd23f'];
-$('sumS').dataset.pal=PC.join(',');
+$('sumS').dataset.pal=PC.join(',');$('archS').dataset.pal=PC.join(',');
+$('arch').innerHTML=$('arch').innerHTML.replaceAll('ARCHC',PC[2]).replaceAll('ARCH2',PC[1]);
 ['--p1','--p2','--p3'].forEach((v,k)=>$('poster').style.setProperty(v,PC[k]));
 const compact=v=>v>=1e9?(v/1e9).toLocaleString(L,{maximumFractionDigits:2})+'B':v>=1e6?(v/1e6).toLocaleString(L,{maximumFractionDigits:2})+'M':v>=1e4?(v/1e3).toLocaleString(L,{maximumFractionDigits:1})+'K':tr(v);
 const pctS=p=>LANG==='tr'?'%'+p:p+'%';
@@ -583,11 +621,12 @@ const countUp=root=>root.querySelectorAll('[data-n]').forEach(e=>{const t=D[e.da
   const f=v=>e.dataset.f==='tok'?fmtTok(v):tr(v);
   if(RM){e.textContent=f(t);return}
   const step=now=>{const p=Math.min(1,(now-t0)/1500),k=1-(1-p)**3;e.textContent=f(t*k);if(p<1&&S[cur].contains(e))requestAnimationFrame(step);else{e.textContent=f(t);const b=e.closest('.d');if(b)fit(b)}};requestAnimationFrame(step)});
-const fit=e=>{e.style.fontSize='';let fs=parseFloat(getComputedStyle(e).fontSize),k=0;const tall=e.classList.contains('pName');while((e.scrollWidth>e.clientWidth+1||(tall&&e.scrollHeight>fs*1.9))&&fs>10&&k++<40){fs*=.94;e.style.fontSize=fs+'px'}};
-const fitAll=root=>{root.classList.add('nofx');root.querySelectorAll('.d,.rp b,.pName,.pStats strong').forEach(fit);void root.offsetWidth;root.classList.remove('nofx')};
+const fit=e=>{if(e.dataset.fs==null)e.dataset.fs=e.style.fontSize;e.style.fontSize=e.dataset.fs;let fs=parseFloat(getComputedStyle(e).fontSize),k=0;const tall=e.classList.contains('pName');while((e.scrollWidth>e.clientWidth+1||(tall&&e.scrollHeight>fs*1.9))&&fs>10&&k++<40){fs*=.94;e.style.fontSize=fs+'px'}};
+const fitAll=root=>{root.classList.add('nofx');root.querySelectorAll('.d,.rp b,.pName,.pStats strong').forEach(fit);root.querySelectorAll('.cal').forEach(c=>{c.hidden=false;if(c.offsetTop+c.offsetHeight>root.clientHeight-parseFloat(getComputedStyle(root).paddingBottom)+2)c.hidden=true});void root.offsetWidth;root.classList.remove('nofx')};
 addEventListener('resize',()=>S[cur]&&fitAll(S[cur]));
 const go=i=>{i=Math.max(0,Math.min(N-1,i));cur=i;el=0;
   S.forEach(s=>s.classList.remove('on'));void st.offsetWidth;S[i].classList.add('on');
+  st.toggleAttribute('data-last',S[i].id==='sumS');
   fitAll(S[i]);
   tgt=S[i].dataset.pal.split(',').map(hex);base=BASE[i%3];
   ['--a1','--a2','--a3'].forEach((v,k)=>st.style.setProperty(v,S[i].dataset.pal.split(',')[k]));
