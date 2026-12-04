@@ -32,7 +32,9 @@ test('full data: every source merges correctly', async () => {
   assert.equal(D.hours.reduce((a, b) => a + b, 0), D.prompts);
   assert.ok(D.tokens > 25 * 150000, 'codex tokens use per-session max');
   assert.equal(D.tokensSince, `${YEAR}-03-02`, 'token logs start after the first prompt, so the story says so');
-  assert.ok(D.cost > 0);
+  // stats cache modelUsage: opus-4-8 priced (5 + 50 + 25 + 25) + sonnet's own costUSD 12.5; transcripts are cheaper
+  assert.equal(D.cost, 118);
+  assert.equal(D.costSince, null);
   assert.deepEqual(D.models.map(m => m[0]).sort(), ['Codex', 'Opus', 'Sonnet']);
   assert.ok(Math.abs(D.models.reduce((a, m) => a + m[1], 0) - 100) <= 2);
   assert.equal(D.codexDays, 25);
@@ -108,4 +110,14 @@ test('CLI: --keep-history backs up and sets cleanupPeriodDays', () => {
   const j = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
   assert.deepEqual(j, { model: 'opus', cleanupPeriodDays: 3650 });
   assert.ok(fs.existsSync(path.join(home, '.claude', 'settings.json.prompted-backup')));
+});
+
+test('pricing: cache reads and 1-hour writes use the right rates', async () => {
+  const { costOf } = await import('../lib/compute.mjs');
+  assert.equal(costOf('claude-opus-5-5', { cr: 1e6 }), 0.2);
+  assert.equal(costOf('claude-sonnet-5-5', { cr: 1e6 }), 0.1);
+  assert.equal(costOf('claude-fable-5-2', { cr: 1e6 }), 0.2);
+  assert.equal(costOf('claude-opus-5-5', { cw: 2e6, cw1h: 1e6 }), 4 * 1.25 + 4 * 2);
+  assert.equal(costOf('claude-opus-4-8', { in: 1e6, out: 1e6 }), 30);
+  assert.equal(costOf('some-unknown-model', { in: 1e9 }), 0);
 });

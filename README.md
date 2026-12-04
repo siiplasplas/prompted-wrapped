@@ -14,13 +14,14 @@ It reads the logs already on your computer, writes `prompted-<year>.html` and op
 
 ## What you get
 
-- Your first prompt of the year, and how many you sent
-- Total tokens (with an estimated API cost), peak hour, longest streak, active days
+- Your first prompt of the year, and how many you sent (guess first)
+- Your peak hour (guess that too), longest streak, your wildest day and favorite weekday
+- Total tokens, with an estimated API cost at list prices (cache reads and writes priced separately)
 - Top repos, your Claude model mix, and how often you "cheated" with Codex
 - Your prompt quirks: how often you said *please*, *still not working*, or heard *you're absolutely right*
 - Lines of code you shipped together (from AI co-authored git commits)
 - Your coder type: Midnight Architect, Prompt Novelist, Two-Worlds Diplomat and more
-- A shareable summary poster
+- A summary poster you can share straight to X, LinkedIn, WhatsApp or your phone's share sheet, or save as a 1080×1920 image
 
 Slides that need data you don't have are skipped, so you still get a clean story with only a history file.
 

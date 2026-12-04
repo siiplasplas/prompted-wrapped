@@ -45,7 +45,9 @@ export function makeHome(dir, { claude = true, transcripts = true, stats = true,
     if (stats) {
       const dmt = [];
       for (let d = 60; d < 300; d += 2) dmt.push({ date: new Date(Date.UTC(YEAR, 0, 1 + d)).toISOString().slice(0, 10), tokensByModel: { 'claude-opus-4-8': 500000, 'claude-sonnet-4-6': 50000 } });
-      fs.writeFileSync(path.join(C, 'stats-cache.json'), JSON.stringify({ version: 1, dailyModelTokens: dmt, firstSessionDate: `${YEAR - 1}-06-01T10:00:00Z` }));
+      fs.writeFileSync(path.join(C, 'stats-cache.json'), JSON.stringify({ version: 1, dailyModelTokens: dmt, firstSessionDate: `${YEAR - 1}-06-01T10:00:00Z`, modelUsage: {
+        'claude-opus-4-8': { inputTokens: 1e6, outputTokens: 2e6, cacheReadInputTokens: 50e6, cacheCreationInputTokens: 4e6, costUSD: 0 },
+        'claude-sonnet-4-6': { inputTokens: 1, outputTokens: 1, costUSD: 12.5 } } }));
     }
     fs.writeFileSync(path.join(dir, '.claude.json'), JSON.stringify({ numStartups: 812, firstStartTime: `${YEAR - 1}-06-01T09:00:00Z` }));
   }

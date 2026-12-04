@@ -12,13 +12,14 @@ Bilgisayarındaki kayıtları okur, `prompted-<yıl>.html` dosyasını yazar ve 
 
 ## Neler var
 
-- Yılın ilk prompt'u ve toplam prompt sayın
-- Toplam token (tahmini API maliyetiyle), zirve saatin, en uzun serin, aktif günlerin
+- Yılın ilk prompt'u ve toplam prompt sayın (önce tahmin et)
+- Zirve saatin (onu da tahmin et), en uzun serin, en çılgın günün ve haftanın favori günü
+- Toplam token ve liste fiyatlarıyla tahmini API maliyeti (cache okuma ve yazma ayrı fiyatlanır)
 - En çok çalıştığın repolar, Claude model karışımın, Codex'le kaç gün "aldattığın"
 - Prompt alışkanlıkların: kaç kez *lütfen*, *hâlâ çalışmıyor* dedin, kaç kez *you're absolutely right* duydun
 - Birlikte yazdığınız kod satırları (AI imzalı git commitlerinden)
 - Coder tipin: Gece Yarısı Mimarı, Prompt Romancısı, İki Dünya Diplomatı ve fazlası
-- Paylaşılabilir özet posteri
+- X, LinkedIn, WhatsApp ya da telefonun paylaş menüsüne tek dokunuşla gönderilen, 1080×1920 kaydedilebilen özet posteri
 
 Verisi olmayan slaytlar atlanır. Sadece history dosyan olsa bile temiz bir hikaye çıkar.
 
